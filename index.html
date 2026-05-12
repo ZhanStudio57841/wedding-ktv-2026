@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="婚禮KTV">
+<meta name="theme-color" content="#0a0018">
+<link rel="manifest" href="manifest.json">
+<title>百萬大歌星 💍 婚禮版</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Zen+Dots&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyClc-t3P1lVC5dL52MSx6co4Zjb2VfxFO4",
+  authDomain: "wedding-ktv.firebaseapp.com",
+  projectId: "wedding-ktv",
+  storageBucket: "wedding-ktv.firebasestorage.app",
+  messagingSenderId: "545420293264",
+  appId: "1:545420293264:web:716ebb52324b5652e9d415",
+  databaseURL: "https://wedding-ktv-default-rtdb.asia-southeast1.firebasedatabase.app"
+};
+const app = initializeApp(firebaseConfig);
+const db  = getDatabase(app);
+const configRef  = ref(db, 'config');
+window._fb = {
+  setGame:     d  => set(ref(db,'game'),   d),
+  listenGame:  cb => onValue(ref(db,'game'),   s=>cb(s.val())),
+  setBuzzer:   d  => set(ref(db,'buzzer'), d),
+  listenBuzzer:cb => onValue(ref(db,'buzzer'), s=>cb(s.val())),
+  clearBuzzer: () => set(ref(db,'buzzer'), null),
+  setBingo:    d  => set(ref(db,'bingo'),  d),
+  listenBingo: cb => onValue(ref(db,'bingo'),  s=>cb(s.val())),
+};
+window._fbSetConfig    = d  => set(configRef, d);
+window._fbListenConfig = cb => onValue(configRef, s=>cb(s.val()));
+window._fbReady = true;
+window.dispatchEvent(new Event('fb-ready'));
+</script>
+<style>
+:root{
+  --purple:#7c3aed;--pink:#ec4899;--cyan:#06b6d4;
+  --gold:#f59e0b;--gold-light:#fde68a;--green:#10b981;--red:#ef4444;
+  --bg:#0a0018;--card:rgba(255,255,255,0.06);--border:rgba(255,255,255,0.10);
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;width:100%;background:var(--bg);color:#fff;font-family:'Noto Sans TC',sans-serif;overflow:hidden;}
+
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;}
+.bg-blob{position:absolute;border-radius:50%;filter:blur(80px);animation:blobFloat 12s ease-in-out infinite alternate;}
+.b1{width:60vw;height:60vw;background:rgba(124,58,237,0.35);top:-10%;left:-10%;}
+.b2{width:50vw;height:50vw;background:rgba(236,72,153,0.25);bottom:0;right:-10%;animation-delay:-4s;}
+.b3{width:40vw;height:40vw;background:rgba(6,182,212,0.2);top:40%;left:30%;animation-delay:-8s;}
+@keyframes blobFloat{0%{transform:translate(0,0) scale(1)}100%{transform:translate(5%,8%) scale(1.15)}}
+.bg::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px);background-size:40px 40px;}
+
+#app{position:relative;z-index:10;height:100%;display:flex;flex-direction:column;}
+
+/* ── Screens ── */
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden;}
+.screen.active{display:flex;}
+.scroll{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;flex:1;}
+.scroll::-webkit-scrollbar{width:4px;}
+.scroll::-webkit-scrollbar-track{background:transparent;}
+.scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15);border-radius:2px;}
+.pad{padding:20px;}
+.pad-sm{padding:12px 20px;}
+
+/* ── Buttons ── */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;border:none;border-radius:16px;font-size:16px;font-family:'Noto Sans TC',sans-serif;font-weight:900;letter-spacing:3px;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s,opacity 0.15s;-webkit-appearance:none;}
+.btn:active{transform:scale(0.97);}
+.btn-primary{background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;box-shadow:0 6px 24px rgba(236,72,153,0.35);}
+.btn-secondary{background:rgba(255,255,255,0.08);border:1.5px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.8);}
+.btn-gold{background:linear-gradient(135deg,#d97706,var(--gold));color:#000;box-shadow:0 6px 24px rgba(245,158,11,0.35);font-weight:900;}
+.btn-cyan{background:linear-gradient(135deg,#0891b2,var(--cyan));color:#000;font-weight:900;box-shadow:0 6px 24px rgba(6,182,212,0.35);}
+.btn-green{background:linear-gradient(135deg,#059669,var(--green));color:#fff;font-weight:900;box-shadow:0 6px 24px rgba(16,185,129,0.35);}
+.btn-red{background:linear-gradient(135deg,#b91c1c,var(--red));color:#fff;font-weight:900;}
+.btn-danger{background:rgba(239,68,68,0.1);border:1.5px solid rgba(239,68,68,0.3);color:#f87171;}
+.btn-sm{padding:9px 16px;font-size:13px;border-radius:12px;letter-spacing:2px;width:auto;}
+.btn-xs{padding:6px 12px;font-size:11px;border-radius:10px;letter-spacing:1px;width:auto;}
+.btn-row{display:flex;gap:10px;}
+.btn-row .btn{flex:1;}
+
+/* ── Form inputs ── */
+.field{display:flex;flex-direction:column;gap:6px;}
+.field-label{font-size:11px;letter-spacing:3px;color:rgba(255,255,255,0.4);text-transform:uppercase;}
+input[type="text"],input[type="url"],textarea{width:100%;padding:12px 14px;background:rgba(0,0,0,0.3);border:1.5px solid rgba(255,255,255,0.1);border-radius:12px;color:#fff;font-size:15px;font-family:'Noto Sans TC',sans-serif;outline:none;transition:border-color 0.2s;-webkit-appearance:none;resize:none;}
+input:focus,textarea:focus{border-color:var(--cyan);}
+input::placeholder,textarea::placeholder{color:rgba(255,255,255,0.25);font-size:13px;}
+
+/* ── Badge ── */
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:4px 12px;font-size:11px;letter-spacing:3px;}
+.badge-purple{background:rgba(124,58,237,0.2);border:1px solid rgba(124,58,237,0.4);color:#a78bfa;}
+.badge-cyan{background:rgba(6,182,212,0.15);border:1px solid rgba(6,182,212,0.3);color:var(--cyan);}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:#4ade80;display:inline-block;animation:syncPulse 2s ease-in-out infinite;}
+@keyframes syncPulse{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* ── Card ── */
+.card{background:var(--card);border:1.5px solid var(--border);border-radius:20px;overflow:hidden;}
+.card-header{background:linear-gradient(135deg,rgba(124,58,237,0.3),rgba(236,72,153,0.2));padding:14px 18px;display:flex;align-items:center;gap:10px;}
+
+/* ── SPLASH ── */
+#s-splash{align-items:center;justify-content:center;}
+.splash-inner{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;padding:32px 24px;max-width:480px;width:100%;}
+.splash-crown{font-size:72px;animation:crownFloat 3s ease-in-out infinite;filter:drop-shadow(0 0 30px rgba(245,158,11,0.7));}
+@keyframes crownFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
+.splash-title{font-family:'Zen Dots',sans-serif;font-size:28px;letter-spacing:3px;background:linear-gradient(135deg,var(--gold-light),var(--pink),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.3;}
+.splash-sub{font-size:13px;letter-spacing:5px;color:rgba(255,255,255,0.4);}
+.splash-btns{display:flex;flex-direction:column;gap:10px;width:100%;}
+.mode-divider{font-size:10px;letter-spacing:4px;color:rgba(255,255,255,0.2);text-align:center;}
+
+/* ── NAME INPUT ── */
+#s-name{align-items:center;justify-content:center;}
+.name-inner{display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center;padding:32px 24px;max-width:400px;width:100%;}
+.name-icon{font-size:56px;animation:crownFloat 3s ease-in-out infinite;}
+.name-title{font-size:22px;font-weight:900;}
+.name-sub{font-size:13px;color:rgba(255,255,255,0.4);letter-spacing:2px;}
+input.name-input{font-size:22px;font-weight:700;text-align:center;padding:16px 20px;border-radius:16px;border:2px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.08);width:100%;max-width:320px;}
+input.name-input:focus{border-color:var(--cyan);}
+
+/* ── HOST DESKTOP LAYOUT ── */
+#s-host{flex-direction:row;overflow:hidden;}
+.host-sidebar{width:340px;min-width:280px;border-right:1px solid var(--border);display:flex;flex-direction:column;}
+.host-main{flex:1;display:flex;flex-direction:column;}
+
+/* Sidebar */
+.sidebar-top{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.sidebar-scroll{flex:1;overflow-y:auto;padding:12px;}
+.sidebar-scroll::-webkit-scrollbar{width:3px;}
+.sidebar-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);}
+.sidebar-footer{padding:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;flex-shrink:0;}
+
+/* Song list in sidebar */
+.song-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;cursor:pointer;transition:background 0.15s;border:1.5px solid transparent;margin-bottom:6px;}
+.song-row:hover{background:rgba(255,255,255,0.05);}
+.song-row.active-song{background:rgba(124,58,237,0.15);border-color:rgba(124,58,237,0.4);}
+.song-row.done-song{opacity:0.45;}
+.song-row-num{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--purple),var(--pink));display:flex;align-items:center;justify-content:center;font-family:'Zen Dots',sans-serif;font-size:11px;flex-shrink:0;}
+.song-row-info{flex:1;min-width:0;}
+.song-row-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.song-row-sub{font-size:10px;color:rgba(255,255,255,0.35);margin-top:2px;}
+
+/* Main area */
+.host-main-top{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.host-main-body{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;}
+.host-main-body::-webkit-scrollbar{width:4px;}
+.host-main-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);}
+
+/* Progress */
+.progress-row{display:flex;align-items:center;gap:10px;}
+.progress-bar-wrap{flex:1;height:5px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden;}
+.progress-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--purple),var(--pink));transition:width 0.5s cubic-bezier(.4,0,.2,1);}
+.progress-text{font-family:'Zen Dots',sans-serif;font-size:12px;color:rgba(255,255,255,0.4);white-space:nowrap;}
+
+/* Now playing */
+.now-dot{width:8px;height:8px;border-radius:50%;background:var(--pink);animation:pulse 1.2s ease-in-out infinite;flex-shrink:0;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(236,72,153,0.6)}50%{box-shadow:0 0 0 8px rgba(236,72,153,0)}}
+.now-name{font-weight:900;font-size:16px;flex:1;}
+.now-num{font-family:'Zen Dots',sans-serif;font-size:11px;color:rgba(255,255,255,0.35);}
+
+/* Lyric display */
+.lyric-show{font-size:18px;font-weight:700;color:rgba(255,255,255,0.9);line-height:1.6;letter-spacing:2px;margin-bottom:10px;}
+.lyric-blank{display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(245,158,11,0.08);border:1.5px solid rgba(245,158,11,0.25);border-radius:13px;}
+.blank-label{font-size:10px;letter-spacing:3px;color:rgba(245,158,11,0.6);white-space:nowrap;}
+.blank-answer{font-size:16px;font-weight:900;letter-spacing:4px;color:transparent;flex:1;transition:color 0.4s;}
+.blank-answer.revealed{color:var(--gold) !important;text-shadow:0 0 20px rgba(245,158,11,0.5);font-size:20px;}
+
+/* Prompt bar */
+.prompt-bar{padding:10px 16px;background:rgba(236,72,153,0.1);border:1.5px solid rgba(236,72,153,0.3);border-radius:14px;display:flex;align-items:center;justify-content:center;gap:10px;animation:promptGlow 1.5s ease-in-out infinite;transition:opacity 0.3s;}
+.prompt-bar.hidden{opacity:0;pointer-events:none;}
+@keyframes promptGlow{0%,100%{box-shadow:0 0 0 rgba(236,72,153,0.3)}50%{box-shadow:0 0 20px rgba(236,72,153,0.4)}}
+.prompt-emoji{font-size:18px;animation:wobble 0.8s ease-in-out infinite alternate;}
+@keyframes wobble{0%{transform:rotate(-10deg)}100%{transform:rotate(10deg)}}
+.prompt-words{font-size:15px;font-weight:900;color:var(--pink);letter-spacing:4px;}
+
+/* Winner card */
+.winner-card{padding:12px 16px;border-radius:14px;background:rgba(16,185,129,0.12);border:1.5px solid rgba(16,185,129,0.4);display:flex;align-items:center;gap:12px;transition:opacity 0.3s;}
+.winner-card.hidden{opacity:0;pointer-events:none;}
+.winner-label{font-size:10px;letter-spacing:3px;color:rgba(16,185,129,0.7);}
+.winner-name{font-size:22px;font-weight:900;color:var(--green);}
+
+/* Video player */
+.video-wrap{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9;}
+.video-wrap video{width:100%;height:100%;object-fit:contain;}
+.video-controls{display:flex;align-items:center;gap:8px;padding:8px 0;}
+.video-progress{flex:1;height:4px;background:rgba(255,255,255,0.15);border-radius:2px;overflow:hidden;cursor:pointer;}
+.video-progress-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));width:0%;transition:width 0.2s;}
+.vid-btn{padding:7px 14px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:10px;color:#fff;font-size:12px;cursor:pointer;font-family:'Noto Sans TC',sans-serif;font-weight:700;white-space:nowrap;transition:background 0.15s;}
+.vid-btn:hover{background:rgba(255,255,255,0.15);}
+.vid-btn.primary{background:linear-gradient(135deg,var(--purple),var(--pink));border:none;}
+
+/* Audio bar (fallback) */
+.audio-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(124,58,237,0.1);border:1.5px solid rgba(124,58,237,0.3);border-radius:13px;}
+.audio-bar.hidden{display:none;}
+.audio-play-btn{padding:8px 14px;background:linear-gradient(135deg,var(--purple),var(--pink));border:none;border-radius:10px;color:#fff;font-size:13px;cursor:pointer;font-weight:700;white-space:nowrap;}
+.audio-info{flex:1;}
+.audio-name{font-size:12px;font-weight:700;color:rgba(255,255,255,0.8);margin-bottom:4px;}
+.audio-progress{width:100%;height:3px;background:rgba(255,255,255,0.15);border-radius:2px;overflow:hidden;}
+.audio-progress-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));width:0%;transition:width 0.2s;}
+
+/* QR Section */
+.qr-section{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;}
+.qr-row{display:flex;align-items:center;gap:14px;}
+.qr-box{width:72px;height:72px;flex-shrink:0;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.qr-box canvas,.qr-box img{width:64px !important;height:64px !important;}
+.qr-title{font-size:12px;font-weight:700;margin-bottom:3px;}
+.qr-url{font-size:9px;color:rgba(255,255,255,0.3);word-break:break-all;line-height:1.4;}
+.sec-title{font-size:10px;letter-spacing:4px;color:rgba(255,255,255,0.3);text-transform:uppercase;}
+
+/* Countdown overlay */
+.countdown-overlay{position:fixed;inset:0;z-index:200;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;opacity:0;pointer-events:none;transition:opacity 0.3s;}
+.countdown-overlay.active{opacity:1;pointer-events:all;}
+.countdown-num{font-family:'Zen Dots',sans-serif;font-size:180px;line-height:1;background:linear-gradient(135deg,var(--gold-light),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:countPop 1s ease-in-out;filter:drop-shadow(0 0 30px rgba(245,158,11,0.8)) drop-shadow(0 4px 8px rgba(0,0,0,0.9));}
+@keyframes countPop{0%{transform:scale(1.5);opacity:0}50%{transform:scale(0.9)}100%{transform:scale(1);opacity:1}}
+.countdown-label{font-size:16px;letter-spacing:6px;color:rgba(255,255,255,0.4);}
+
+/* Dot nav */
+.dot-nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;}
+.dot-nav-item{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.15);transition:all 0.3s;}
+.dot-nav-item.active{background:var(--cyan);box-shadow:0 0 8px var(--cyan);transform:scale(1.4);}
+.dot-nav-item.done{background:var(--gold);}
+
+/* ── SETUP DESKTOP ── */
+#s-setup{flex-direction:row;}
+.setup-sidebar{width:320px;min-width:260px;border-right:1px solid var(--border);display:flex;flex-direction:column;}
+.setup-main{flex:1;display:flex;flex-direction:column;}
+.setup-main-body{flex:1;overflow-y:auto;padding:24px;}
+.setup-main-body::-webkit-scrollbar{width:4px;}
+.setup-main-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);}
+
+/* ── MOBILE RESPONSIVE (手機版主持人) ── */
+@media (max-width: 680px) {
+  /* Setup 改成單欄 */
+  #s-setup{ flex-direction:column !important; }
+  .setup-sidebar{ width:100% !important; min-width:unset !important; border-right:none !important; border-bottom:1px solid var(--border); max-height:45vh; }
+  .setup-main{ flex:1; min-height:0; }
+  .setup-main-body{ padding:14px; }
+
+  /* Host 改成單欄 */
+  #s-host{ flex-direction:column !important; overflow-y:auto; }
+  .host-sidebar{ width:100% !important; min-width:unset !important; border-right:none !important; border-bottom:1px solid var(--border); flex-shrink:0; }
+  .host-sidebar .sidebar-scroll{ max-height:160px; }
+  .host-main{ flex:1; min-height:0; overflow-y:auto; }
+  .host-main-body{ padding:14px; gap:10px; }
+  .host-main-top{ padding:10px 14px; flex-wrap:wrap; gap:8px; }
+  .host-main-top > div:first-child{ width:100%; }
+
+  /* Bingo host 改成單欄 */
+  #s-bingo-host{ flex-direction:column !important; overflow-y:auto; }
+  #s-bingo-host .host-sidebar{ width:100% !important; min-width:unset !important; border-right:none !important; border-bottom:1px solid var(--border); flex-shrink:0; }
+  #s-bingo-host .host-sidebar .sidebar-scroll{ max-height:200px; }
+  #s-bingo-host .host-main{ flex:1; min-height:0; }
+
+  /* Bingo setup 改成單欄 */
+  #s-bingo-setup{ flex-direction:column !important; }
+  #s-bingo-setup .setup-sidebar{ width:100% !important; min-width:unset !important; border-right:none !important; border-bottom:1px solid var(--border); max-height:40vh; }
+
+  /* 控制按鈕縮小 */
+  .btn-sm{ padding:9px 12px; font-size:12px; }
+  .host-controls .btn-row .btn{ font-size:13px; padding:12px 8px; }
+
+  /* 影片播放器手機版 */
+  .video-wrap{ border-radius:10px; }
+
+  /* 倒數數字縮小 */
+  .countdown-num{ font-size:120px !important; }
+}
+
+#s-guest{overflow:hidden;}
+.guest-scroll{flex:1;overflow-y:auto;padding:calc(var(--safe-top)+14px) 18px calc(var(--safe-bottom)+14px);}
+.guest-scroll::-webkit-scrollbar{display:none;}
+.waiting-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;text-align:center;padding:40px 20px;}
+.dots span{display:inline-block;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.3);margin:0 3px;animation:dotBounce 1.2s ease-in-out infinite;}
+.dots span:nth-child(2){animation-delay:0.2s}.dots span:nth-child(3){animation-delay:0.4s}
+@keyframes dotBounce{0%,80%,100%{transform:scale(0.6);opacity:0.3}40%{transform:scale(1);opacity:1}}
+.live-song-badge{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--card);border:1.5px solid var(--border);border-radius:12px;margin-bottom:10px;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--pink);animation:pulse 1.2s ease-in-out infinite;}
+.live-lyric-card{background:var(--card);border:1.5px solid var(--border);border-radius:20px;padding:20px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;margin-bottom:12px;}
+.live-lyric-text{font-size:20px;font-weight:900;line-height:1.7;letter-spacing:3px;}
+.live-blank{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;background:rgba(245,158,11,0.12);border:1.5px solid rgba(245,158,11,0.3);border-radius:12px;padding:8px 14px;min-height:44px;transition:all 0.4s;}
+.live-blank.revealed{background:rgba(245,158,11,0.2);border-color:var(--gold);box-shadow:0 0 20px rgba(245,158,11,0.3);font-size:22px;font-weight:900;color:var(--gold);letter-spacing:4px;}
+
+/* Buzzer */
+.buzzer-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;}
+.buzzer-btn{width:140px;height:140px;border-radius:50%;border:none;cursor:pointer;background:radial-gradient(circle at 35% 35%,#ff6b6b,#dc2626);box-shadow:0 8px 0 #991b1b,0 12px 40px rgba(220,38,38,0.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform 0.1s,box-shadow 0.1s;font-family:'Noto Sans TC',sans-serif;position:relative;overflow:hidden;}
+.buzzer-btn::before{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 30%,rgba(255,255,255,0.3),transparent 60%);}
+.buzzer-btn:active{transform:translateY(6px);box-shadow:0 2px 0 #991b1b,0 6px 20px rgba(220,38,38,0.4);}
+.buzzer-btn.locked{background:radial-gradient(circle at 35% 35%,#6b7280,#374151);box-shadow:0 4px 0 #1f2937,0 8px 24px rgba(0,0,0,0.4);cursor:not-allowed;}
+.buzzer-btn.pressed{transform:translateY(6px);box-shadow:0 2px 0 #991b1b;background:radial-gradient(circle at 35% 35%,#22c55e,#16a34a);}
+.buzzer-icon{font-size:40px;position:relative;z-index:1;}
+.buzzer-text{font-size:13px;font-weight:900;color:#fff;letter-spacing:2px;position:relative;z-index:1;}
+.buzzer-status{font-size:12px;color:rgba(255,255,255,0.4);letter-spacing:2px;text-align:center;}
+.buzzer-status.ready{color:var(--gold);font-weight:700;}
+.buzzer-status.got-it{color:var(--green);font-weight:700;}
+.guest-countdown{font-family:'Zen Dots',sans-serif;font-size:72px;background:linear-gradient(135deg,var(--gold-light),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;display:none;}
+.guest-countdown.active{display:block;animation:countPop 0.8s ease-in-out;}
+.guest-go{font-family:'Zen Dots',sans-serif;font-size:44px;background:linear-gradient(135deg,var(--green),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;display:none;}
+.guest-go.active{display:block;}
+
+/* ── BINGO HOST ── */
+#s-bingo-host{flex-direction:row;}
+.bingo-board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.bingo-cell{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:10px 8px;text-align:center;cursor:pointer;transition:all 0.25s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:80px;position:relative;overflow:hidden;}
+.bingo-cell:hover{background:rgba(255,255,255,0.08);}
+.bingo-cell.sel{border-color:var(--cyan);background:rgba(6,182,212,0.12);box-shadow:0 0 16px rgba(6,182,212,0.3);}
+.bingo-cell.done{background:linear-gradient(135deg,rgba(16,185,129,0.25),rgba(5,150,105,0.15));border-color:var(--green);box-shadow:0 0 16px rgba(16,185,129,0.3);}
+.bingo-cell.done::after{content:'✓';position:absolute;top:5px;right:8px;font-size:13px;color:var(--green);font-weight:900;}
+.bc-cat{font-size:9px;letter-spacing:2px;color:rgba(255,255,255,0.4);}
+.bc-emoji{font-size:20px;}
+.bc-name{font-size:12px;font-weight:900;line-height:1.3;}
+
+/* ── BINGO GUEST ── */
+#s-bingo-guest{overflow:hidden;}
+.bingo-guest-board{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+.bg-cell{background:var(--card);border:1.5px solid var(--border);border-radius:13px;padding:8px 6px;text-align:center;transition:all 0.3s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:68px;position:relative;overflow:hidden;}
+.bg-cell.sel{border-color:var(--gold);background:rgba(245,158,11,0.12);box-shadow:0 0 12px rgba(245,158,11,0.3);}
+.bg-cell.done{background:linear-gradient(135deg,rgba(16,185,129,0.2),rgba(5,150,105,0.12));border-color:var(--green);}
+.bg-cell.done::after{content:'✓';position:absolute;top:3px;right:5px;font-size:11px;color:var(--green);font-weight:900;}
+.bingo-prog-bar{height:4px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden;}
+.bingo-prog-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width 0.5s;}
+
+/* ── BINGO SETUP ── */
+#s-bingo-setup{flex-direction:row;}
+.bingo-editor-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.bingo-cell-editor{background:var(--card);border:1.5px solid var(--border);border-radius:13px;padding:10px 8px;display:flex;flex-direction:column;gap:5px;}
+.bingo-cell-num{font-family:'Zen Dots',sans-serif;font-size:10px;color:rgba(255,255,255,0.3);text-align:center;}
+input.bc{font-size:12px;text-align:center;padding:7px 6px;border-radius:8px;}
+
+/* ── END ── */
+#s-end{align-items:center;justify-content:center;}
+.end-inner{display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center;padding:32px 24px;max-width:400px;}
+.end-icon{font-size:80px;animation:crownFloat 3s ease-in-out infinite;}
+.end-title{font-family:'Zen Dots',sans-serif;font-size:26px;background:linear-gradient(135deg,var(--gold-light),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.end-sub{font-size:14px;color:rgba(255,255,255,0.5);letter-spacing:3px;}
+
+/* Confetti */
+.confetti-piece{position:fixed;pointer-events:none;z-index:999;border-radius:2px;animation:fall linear forwards;}
+@keyframes fall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+@keyframes starPop{0%{transform:scale(0) rotate(-20deg);opacity:0}60%{transform:scale(1.3) rotate(5deg)}100%{transform:scale(1) rotate(0deg);opacity:1}}
+
+/* Divider */
+hr.div{border:none;border-top:1px solid var(--border);margin:4px 0;}
+
+/* Save indicator */
+.save-indicator{position:fixed;bottom:20px;right:20px;background:rgba(16,185,129,0.9);color:#fff;padding:8px 16px;border-radius:20px;font-size:12px;font-weight:700;z-index:100;opacity:0;transition:opacity 0.3s;pointer-events:none;}
+.save-indicator.show{opacity:1;}
+</style>
+</head>
+<body>
+<div class="bg"><div class="bg-blob b1"></div><div class="bg-blob b2"></div><div class="bg-blob b3"></div></div>
+<div class="countdown-overlay" id="countdown-overlay">
+  <div class="countdown-num" id="countdown-num">5</div>
+  <div class="countdown-label">搶答倒數中…</div>
+</div>
+<div class="save-indicator" id="save-indicator">✅ 已儲存</div>
+
+<div id="app">
+
+<!-- ══ SPLASH ══ -->
+<div id="s-splash" class="screen active">
+  <div class="splash-inner">
+    <div class="splash-crown">👑</div>
+    <div class="splash-title">百萬大歌星</div>
+    <div class="splash-sub">💍 婚禮特別版 💍</div>
+    <div class="splash-btns">
+      <div class="mode-divider">— 主持人（電腦）—</div>
+      <button class="btn btn-primary" onclick="goSetup()">🎛️ 百萬大歌星模式</button>
+      <button class="btn btn-gold" onclick="goBingoSetup()">🎯 九宮格闖關模式</button>
+      <div class="mode-divider">— 賓客（手機）—</div>
+      <button class="btn btn-secondary" onclick="goNameInput('ktv')">🎤 加入百萬大歌星</button>
+      <button class="btn btn-secondary" onclick="goNameInput('bingo')">🎯 加入九宮格闖關</button>
+    </div>
+    <div style="font-size:10px;color:rgba(255,255,255,0.15);letter-spacing:2px;">主持人用電腦・賓客掃 QR Code</div>
+  </div>
+</div>
+
+<!-- ══ NAME INPUT ══ -->
+<div id="s-name" class="screen">
+  <div class="name-inner">
+    <div class="name-icon">🎤</div>
+    <div class="name-title">輸入你的名字</div>
+    <div class="name-sub">搶答時會顯示你的名字</div>
+    <input id="name-input" class="name-input" type="text" placeholder="例：小明" maxlength="8">
+    <button class="btn btn-cyan" style="max-width:280px;width:100%" onclick="confirmName()">確認進入 →</button>
+    <button class="btn btn-secondary btn-sm" onclick="showScreen('s-splash')">← 返回</button>
+  </div>
+</div>
+
+<!-- ══ SETUP (DESKTOP) ══ -->
+<div id="s-setup" class="screen">
+  <!-- Sidebar: song list -->
+  <div class="setup-sidebar">
+    <div class="pad-sm" style="border-bottom:1px solid var(--border);flex-shrink:0;">
+      <div style="font-size:18px;font-weight:900;margin-bottom:4px;">🎶 歌單設定</div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.4);">點歌曲編輯 · 設定自動儲存</div>
+    </div>
+    <!-- File picker -->
+    <div style="padding:10px 12px;border-bottom:1px solid var(--border);flex-shrink:0;">
+      <label style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;background:rgba(6,182,212,0.08);border:1.5px dashed rgba(6,182,212,0.4);border-radius:12px;cursor:pointer;font-size:13px;font-weight:700;color:var(--cyan);letter-spacing:1px;" for="media-picker">
+        🎵 選擇音樂/影片檔案
+      </label>
+      <input type="file" id="media-picker" accept="audio/*,video/*" multiple style="display:none" onchange="handleMediaFiles(this.files)">
+      <div style="font-size:10px;color:rgba(255,255,255,0.25);text-align:center;margin-top:5px;">支援 mp3、mp4、m4a 等格式</div>
+    </div>
+    <div class="sidebar-scroll" id="setup-song-list"></div>
+    <div class="sidebar-footer">
+      <button class="btn btn-secondary btn-sm" style="width:100%" onclick="addSong()">＋ 手動新增歌曲</button>
+      <button class="btn btn-gold" onclick="startHost()">▶ 開始主持</button>
+      <button class="btn btn-secondary btn-sm" style="width:100%" onclick="showScreen('s-splash')">← 返回</button>
+    </div>
+  </div>
+  <!-- Main: edit panel -->
+  <div class="setup-main">
+    <div class="pad" style="border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;">
+      <div id="edit-panel-title" style="font-size:16px;font-weight:900;color:rgba(255,255,255,0.5);">← 選擇左側歌曲編輯</div>
+    </div>
+    <div class="setup-main-body" id="edit-panel">
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:12px;color:rgba(255,255,255,0.2);">
+        <div style="font-size:48px;">🎵</div>
+        <div style="font-size:13px;letter-spacing:2px;">選擇左側歌曲開始編輯</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HOST (DESKTOP) ══ -->
+<div id="s-host" class="screen">
+  <!-- Left sidebar: song list -->
+  <div class="host-sidebar">
+    <div class="sidebar-top">
+      <div class="badge badge-purple"><span class="sync-dot"></span>主持人模式</div>
+      <button class="btn btn-secondary btn-xs" onclick="showScreen('s-setup')">歌單</button>
+    </div>
+    <div class="sidebar-scroll" id="host-song-list"></div>
+    <div class="sidebar-footer">
+      <div class="dot-nav" id="dot-nav"></div>
+      <div class="progress-row" style="margin-top:6px;">
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+        <div class="progress-text" id="progress-text">1/1</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-cyan btn-sm" onclick="hostNext()">下一首 ▶</button>
+        <button class="btn btn-secondary btn-sm" onclick="hostEnd()">結束</button>
+      </div>
+    </div>
+  </div>
+  <!-- Right main -->
+  <div class="host-main">
+    <div class="host-main-top">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="now-dot"></div>
+        <div class="now-name" id="h-song-name">—</div>
+        <div class="now-num" id="h-song-num">#1</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-red btn-sm" onclick="startCountdown()">⏱ 倒數搶答</button>
+        <button class="btn btn-primary btn-sm" id="btn-reveal" onclick="hostReveal()">🔓 公布答案</button>
+      </div>
+    </div>
+    <div class="host-main-body">
+
+      <!-- Winner card -->
+      <div class="winner-card hidden" id="winner-card">
+        <div style="flex:1"><div class="winner-label">🔔 搶答！</div><div class="winner-name" id="winner-name">—</div></div>
+        <button class="btn btn-secondary btn-xs" onclick="hostClearBuzzer()">重置</button>
+      </div>
+
+      <!-- Video / Audio player -->
+      <div id="video-wrap" class="video-wrap" style="display:none">
+        <video id="main-video" playsinline></video>
+      </div>
+      <div id="video-controls" style="display:none">
+        <div class="video-controls">
+          <button class="vid-btn primary" id="vid-play-btn" onclick="playChorus()">▶ 播副歌</button>
+          <div class="video-progress"><div class="video-progress-fill" id="vid-progress-fill"></div></div>
+          <button class="vid-btn" onclick="stopMedia()">■ 停止</button>
+          <button class="vid-btn" onclick="toggleFullscreen()">⛶ 全螢幕</button>
+        </div>
+      </div>
+      <div class="audio-bar hidden" id="audio-bar">
+        <button class="audio-play-btn" id="audio-play-btn" onclick="playChorus()">▶ 播副歌</button>
+        <div class="audio-info">
+          <div class="audio-name" id="audio-name">—</div>
+          <div class="audio-progress"><div class="audio-progress-fill" id="audio-progress-fill"></div></div>
+        </div>
+        <button class="vid-btn" onclick="stopMedia()">■ 停止</button>
+      </div>
+
+      <!-- Lyric card -->
+      <div class="card">
+        <div style="padding:16px 18px;">
+          <div class="lyric-show" id="h-lyric-show">—</div>
+          <div class="lyric-blank">
+            <div class="blank-label">接唱</div>
+            <div class="blank-answer" id="h-lyric-answer"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prompt -->
+      <div class="prompt-bar hidden" id="prompt-bar">
+        <div class="prompt-emoji">⚠️</div><div class="prompt-words">請接唱！</div><div class="prompt-emoji">🎤</div>
+      </div>
+
+      <!-- QR -->
+      <div class="qr-section">
+        <div class="sec-title">賓客加入</div>
+        <div class="qr-row">
+          <div class="qr-box" id="qr-box"></div>
+          <div><div class="qr-title">📱 掃碼進入賓客模式</div><div class="qr-url" id="qr-url-text">—</div></div>
+        </div>
+        <button class="btn btn-secondary btn-xs" style="width:100%" onclick="copyLink('ktv')">📋 複製連結</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ GUEST KTV (MOBILE) ══ -->
+<div id="s-guest" class="screen">
+  <div class="guest-scroll">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-top:4px;">
+      <div class="badge badge-cyan"><span class="sync-dot"></span>賓客模式</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.4);background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:4px 10px;" id="guest-name-tag">—</div>
+    </div>
+    <div class="waiting-wrap" id="guest-waiting">
+      <div style="font-size:56px;animation:crownFloat 3s ease-in-out infinite">🎤</div>
+      <div style="font-size:18px;font-weight:900;">等待主持人開始…</div>
+      <div class="dots"><span></span><span></span><span></span></div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.35);letter-spacing:2px;">主持人開始後自動顯示</div>
+    </div>
+    <div id="guest-live" style="display:none">
+      <!-- 賓客媒體播放器 -->
+      <div id="g-video-wrap" style="display:none;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9;margin-bottom:10px;">
+        <video id="g-video" playsinline style="width:100%;height:100%;object-fit:contain;"></video>
+      </div>
+      <div id="g-audio-wrap" style="display:none;padding:10px 14px;background:rgba(124,58,237,0.1);border:1.5px solid rgba(124,58,237,0.3);border-radius:12px;margin-bottom:10px;">
+        <div style="font-size:12px;color:rgba(255,255,255,0.6);" id="g-audio-label">🎵 播放中…</div>
+        <audio id="g-audio" style="width:100%;margin-top:6px;" controls></audio>
+      </div>
+      <div class="live-song-badge">
+        <div class="live-dot"></div>
+        <div style="font-size:13px;font-weight:700;color:rgba(255,255,255,0.7);" id="g-song-name">♪</div>
+      </div>
+      <div class="live-lyric-card">
+        <div class="live-lyric-text" id="g-lyric-text">—</div>
+        <div class="live-blank" id="g-blank"></div>
+      </div>
+      <div id="guest-cd-wrap" style="text-align:center;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:8px;">
+        <div class="guest-countdown" id="guest-countdown">5</div>
+        <div class="guest-go" id="guest-go">搶答！</div>
+      </div>
+      <div class="buzzer-wrap">
+        <button class="buzzer-btn locked" id="buzzer-btn" onclick="pressBuzzer()">
+          <span class="buzzer-icon">🔔</span><span class="buzzer-text">搶答！</span>
+        </button>
+        <div class="buzzer-status" id="buzzer-status">等待倒數開始</div>
+      </div>
+    </div>
+    <div style="height:20px"></div>
+    <button class="btn btn-secondary btn-sm" style="width:100%" onclick="showScreen('s-splash')">← 返回</button>
+  </div>
+</div>
+
+<!-- ══ BINGO SETUP (DESKTOP) ══ -->
+<div id="s-bingo-setup" class="screen">
+  <div class="setup-sidebar">
+    <div class="pad-sm" style="border-bottom:1px solid var(--border);flex-shrink:0;">
+      <div style="font-size:18px;font-weight:900;margin-bottom:4px;">🎯 九宮格設定</div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.4);">點格子編輯 · 設定自動儲存</div>
+    </div>
+    <div style="padding:10px 12px;border-bottom:1px solid var(--border);flex-shrink:0;">
+      <label style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;background:rgba(6,182,212,0.08);border:1.5px dashed rgba(6,182,212,0.4);border-radius:12px;cursor:pointer;font-size:13px;font-weight:700;color:var(--cyan);" for="bingo-media-picker">
+        🎵 選擇音樂/影片檔案
+      </label>
+      <input type="file" id="bingo-media-picker" accept="audio/*,video/*" multiple style="display:none" onchange="handleBingoMedia(this.files)">
+    </div>
+    <div class="sidebar-scroll" id="bingo-cell-list"></div>
+    <div class="sidebar-footer">
+      <button class="btn btn-gold" onclick="startBingoHost()">▶ 開始闖關</button>
+      <button class="btn btn-secondary btn-sm" style="width:100%" onclick="showScreen('s-splash')">← 返回</button>
+    </div>
+  </div>
+  <div class="setup-main">
+    <div class="pad" style="border-bottom:1px solid var(--border);flex-shrink:0;">
+      <div id="bingo-edit-title" style="font-size:16px;font-weight:900;color:rgba(255,255,255,0.5);">← 選擇左側格子編輯</div>
+    </div>
+    <div class="setup-main-body" id="bingo-edit-panel">
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:12px;color:rgba(255,255,255,0.2);">
+        <div style="font-size:48px;">🎯</div>
+        <div style="font-size:13px;letter-spacing:2px;">選擇左側格子開始編輯</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ BINGO HOST (DESKTOP) ══ -->
+<div id="s-bingo-host" class="screen">
+  <div class="host-sidebar">
+    <div class="sidebar-top">
+      <div class="badge badge-purple"><span class="sync-dot"></span>九宮格・主持人</div>
+      <button class="btn btn-secondary btn-xs" onclick="showScreen('s-bingo-setup')">設定</button>
+    </div>
+    <div class="sidebar-scroll" style="padding:12px;">
+      <div class="bingo-board" id="bingo-host-board"></div>
+    </div>
+    <div class="sidebar-footer">
+      <div style="font-size:12px;color:rgba(255,255,255,0.4);text-align:center;" id="bingo-cleared-count-host">0 / 9 破關</div>
+      <div class="btn-row">
+        <button class="btn btn-green btn-sm" onclick="markCleared()">✅ 破關！</button>
+        <button class="btn btn-secondary btn-sm" onclick="bingoEnd()">結束</button>
+      </div>
+      <div class="qr-section" style="margin-top:4px;">
+        <div class="qr-row">
+          <div class="qr-box" id="bingo-qr-box"></div>
+          <div><div class="qr-title" style="font-size:11px;">📱 賓客掃碼</div><div class="qr-url" id="bingo-qr-url">—</div></div>
+        </div>
+        <button class="btn btn-secondary btn-xs" style="width:100%" onclick="copyLink('bingo')">📋 複製</button>
+      </div>
+    </div>
+  </div>
+  <div class="host-main">
+    <div class="host-main-top">
+      <div style="font-size:15px;font-weight:900;" id="bh-title">點左側格子選題</div>
+      <div style="display:flex;gap:8px;" id="bingo-action-btns" style="display:none;">
+        <button class="btn btn-red btn-sm" onclick="startCountdown()">⏱ 倒數搶答</button>
+        <button class="btn btn-primary btn-sm" id="bh-reveal-btn" onclick="bingoReveal()">🔓 公布答案</button>
+      </div>
+    </div>
+    <div class="host-main-body" id="bingo-main-body">
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:12px;color:rgba(255,255,255,0.2);">
+        <div style="font-size:48px;">🎯</div>
+        <div style="font-size:13px;">點左側格子開始出題</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ BINGO GUEST (MOBILE) ══ -->
+<div id="s-bingo-guest" class="screen">
+  <div class="guest-scroll">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-top:4px;">
+      <div class="badge badge-cyan"><span class="sync-dot"></span>九宮格・賓客</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.4);background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:4px 10px;" id="bingo-name-tag">—</div>
+    </div>
+    <div id="bingo-waiting" class="waiting-wrap" style="padding:30px 20px;">
+      <div style="font-size:52px;animation:crownFloat 3s ease-in-out infinite">🎯</div>
+      <div style="font-size:18px;font-weight:900;">等待主持人開始…</div>
+      <div class="dots"><span></span><span></span><span></span></div>
+    </div>
+    <div id="bingo-live" style="display:none;flex-direction:column;gap:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);">主持人選題中</div>
+        <div style="font-size:12px;color:var(--green);font-weight:700;" id="bingo-cleared-count">0/9 破關</div>
+      </div>
+      <div class="bingo-prog-bar"><div class="bingo-prog-fill" id="bingo-prog-fill" style="width:0%"></div></div>
+      <div class="bingo-guest-board" id="bingo-guest-board"></div>
+      <div id="bingo-guest-active" style="display:none;flex-direction:column;gap:10px;">
+        <div class="live-lyric-card" style="margin-top:4px;">
+          <div style="font-size:11px;color:rgba(255,255,255,0.4);letter-spacing:2px;" id="bg-song-name">♪</div>
+          <div class="live-lyric-text" id="bg-show">—</div>
+          <div class="live-blank" id="bg-blank"></div>
+        </div>
+        <div id="bingo-cd-wrap" style="text-align:center;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+          <div class="guest-countdown" id="bingo-guest-countdown">5</div>
+          <div class="guest-go" id="bingo-guest-go">搶答！</div>
+        </div>
+        <div class="buzzer-wrap">
+          <button class="buzzer-btn locked" id="bingo-buzzer-btn" onclick="pressBingoBuzzer()">
+            <span class="buzzer-icon">🔔</span><span class="buzzer-text">搶答！</span>
+          </button>
+          <div class="buzzer-status" id="bingo-buzzer-status">等待倒數開始</div>
+        </div>
+      </div>
+    </div>
+    <div style="height:16px"></div>
+    <button class="btn btn-secondary btn-sm" style="width:100%" onclick="showScreen('s-splash')">← 返回</button>
+  </div>
+</div>
+
+<!-- ══ END ══ -->
+<div id="s-end" class="screen">
+  <div class="end-inner">
+    <div class="end-icon">🎊</div>
+    <div class="end-title">完美落幕！</div>
+    <div class="end-sub">感謝各位的熱情演唱</div>
+    <div style="font-size:26px;">💍 新人百年好合 💍</div>
+    <button class="btn btn-primary" onclick="showScreen('s-splash')">← 主畫面</button>
+  </div>
+</div>
+
+</div><!-- #app -->
+
+<script>
+// ══════════════════════════════════════
+//  設定儲存 — Firebase（跨裝置）+ IndexedDB（本機快取）
+// ══════════════════════════════════════
+const DB_NAME = 'weddingKTV', DB_VER = 1, STORE = 'settings';
+let idb = null;
+
+function openDB(){
+  return new Promise((res,rej)=>{
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = e => e.target.result.createObjectStore(STORE);
+    req.onsuccess = e => { idb = e.target.result; res(idb); };
+    req.onerror   = ()=> rej();
+  });
+}
+function dbGet(key){ return new Promise(res=>{ try{ const tx=idb.transaction(STORE,'readonly'); tx.objectStore(STORE).get(key).onsuccess=e=>res(e.target.result); }catch(e){res(null);} }); }
+function dbSet(key,val){ return new Promise(res=>{ try{ const tx=idb.transaction(STORE,'readwrite'); tx.objectStore(STORE).put(val,key); tx.oncomplete=()=>res(); }catch(e){res();} }); }
+
+function showSaveIndicator(){
+  const el=document.getElementById('save-indicator');
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),1800);
+}
+
+function cleanForStorage(s){
+  // 移除不能序列化的 File 物件
+  const {file, ...rest} = s;
+  return rest;
+}
+
+async function saveSettings(){
+  const data = {
+    songs: songs.map(cleanForStorage),
+    bingoCells: bingoCells.map(cleanForStorage),
+    savedAt: Date.now(),
+  };
+
+  // 存到 Firebase
+  try{
+    if(window._fbSetConfig) window._fbSetConfig(data);
+    else onFbReady(()=>window._fbSetConfig(data));
+  }catch(e){ console.warn('Firebase save error',e); }
+
+  // 存到本機 IndexedDB 備用
+  try{ if(idb) await dbSet('settings', data); }catch(e){}
+
+  showSaveIndicator();
+}
+
+async function loadSettings(){
+  await openDB();
+
+  // 先快速從本機讀，讓畫面不空白
+  try{
+    const local = await dbGet('settings');
+    if(local && local.songs && local.songs.length){
+      applySettings(local);
+      console.log('✅ 本機設定載入成功，歌曲數：', local.songs.length);
+    }
+  }catch(e){}
+
+  // 再從 Firebase 讀最新版（可能比本機更新）
+  return new Promise(resolve=>{
+    const done = (src)=>{
+      console.log(`✅ 設定載入完成（來源：${src}）`);
+      renderSetupSongList();
+      renderBingoCellList();
+      resolve();
+    };
+
+    const tryFirebase = ()=>{
+      if(!window._fbListenConfig){
+        console.warn('_fbListenConfig 不存在，只用本機設定');
+        done('local-only');
+        return;
+      }
+      let gotData = false;
+      const timeout = setTimeout(()=>{
+        if(!gotData){ console.warn('Firebase 超時，用本機設定'); done('local-timeout'); }
+      }, 4000);
+
+      window._fbListenConfig(async data=>{
+        if(gotData) return;
+        gotData = true;
+        clearTimeout(timeout);
+        if(data && data.songs && data.songs.length){
+          applySettings(data);
+          try{ if(idb) await dbSet('settings', data); }catch(e){}
+          console.log('✅ Firebase 設定載入，歌曲數：', data.songs.length);
+        } else {
+          console.log('Firebase 無資料，保留本機設定');
+        }
+        done('firebase');
+      });
+    };
+
+    if(window._fbReady) tryFirebase();
+    else window.addEventListener('fb-ready', tryFirebase, {once:true});
+  });
+}
+
+function applySettings(data){
+  if(data.songs && data.songs.length){
+    songs = data.songs.map(s=>({
+      name:s.name||'', show:s.show||'', answer:s.answer||'',
+      fileName:s.fileName||'', chorusAt:s.chorusAt||0, chorusDur:s.chorusDur||15,
+      cloudUrl:s.cloudUrl||'', isVideo:s.isVideo||false,
+    }));
+  }
+  if(data.bingoCells && data.bingoCells.length){
+    bingoCells = data.bingoCells.map(c=>({
+      cat:c.cat||'', name:c.name||'', show:c.show||'', answer:c.answer||'',
+      fileName:c.fileName||'', chorusAt:c.chorusAt||0, chorusDur:c.chorusDur||15,
+      cloudUrl:c.cloudUrl||'', isVideo:c.isVideo||false, cleared:false,
+    }));
+  }
+}
+
+// ══════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════
+const BINGO_EMOJIS = ['🎵','🎶','⭐','🎸','💕','🤘','🌺','💒','🎲'];
+let songs = [];
+let bingoCells = BINGO_EMOJIS.map((e,i)=>({
+  cat:['台語經典','國語老歌','年代金曲','西洋流行','情歌對唱','節奏搖滾','閩南歌謠','婚禮主題','自由挑戰'][i],
+  name:['愛拚才會贏','月亮代表我的心','童年','Yesterday','最浪漫的事','我願意','愛情釀的酒','今天你要嫁給我','任選一首'][i],
+  show:['三分天注定','你問我愛你有多深','池塘邊的榕樹上','Yesterday all my','我能想到最浪漫的事','如果我的願望可以','飲一杯思念的酒','親愛的請問你願不願意','自己填歌詞'][i],
+  answer:['七分靠打拚','愛你有幾分','坐著一群傻傻的孩子','never seemed so far away','是和你一起慢慢變老','一一實現','乾杯乾杯','牽著我的手','自己填答案'][i],
+  fileName:'', chorusAt:0, chorusDur:15, cleared:false,
+}));
+
+let currentIdx=0, isRevealed=false;
+let guestName='賓客', guestMode='ktv';
+let countdownTimer=null, buzzerOpen=false;
+let selCell=-1, bingoRevealed=false;
+
+// ── Cloudinary 設定 ──
+const CLOUD_NAME   = 'dlh1rydcr';
+const UPLOAD_PRESET = 'wedding_ktv';
+const CLOUD_UPLOAD_URL = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`;
+
+// File store: fileName -> { url(cloudinary), isVideo, publicId }
+// 也儲存本地 ObjectURL 作為備用（同一 session）
+const fileStore = new Map();
+
+async function uploadToCloudinary(file, onProgress){
+  return new Promise((resolve, reject)=>{
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('upload_preset', UPLOAD_PRESET);
+    fd.append('public_id', file.name.replace(/\.[^/.]+$/,'').replace(/[^a-zA-Z0-9_\-\u4e00-\u9fff]/g,'_'));
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', CLOUD_UPLOAD_URL);
+    xhr.upload.onprogress = e=>{
+      if(e.lengthComputable) onProgress(Math.round(e.loaded/e.total*100));
+    };
+    xhr.onload = ()=>{
+      if(xhr.status===200){
+        const res = JSON.parse(xhr.responseText);
+        resolve({ url: res.secure_url, isVideo: res.resource_type==='video', publicId: res.public_id });
+      } else {
+        reject(new Error(`Upload failed: ${xhr.status}`));
+      }
+    };
+    xhr.onerror = ()=>reject(new Error('Network error'));
+    xhr.send(fd);
+  });
+}
+
+// Media elements
+const mainVideo = document.getElementById('main-video');
+const mainAudio = new Audio();
+let mediaTimer=null, isVideo=false, currentMeta={};
+
+// ══════════════════════════════════════
+//  FIREBASE
+// ══════════════════════════════════════
+function onFbReady(cb){ if(window._fbReady){cb();return;} window.addEventListener('fb-ready',cb,{once:true}); }
+function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+
+// ══════════════════════════════════════
+//  NAME INPUT
+// ══════════════════════════════════════
+function goNameInput(mode){ guestMode=mode; showScreen('s-name'); setTimeout(()=>document.getElementById('name-input').focus(),300); }
+function confirmName(){
+  const v=document.getElementById('name-input').value.trim();
+  if(!v){ toast('請輸入名字！'); return; }
+  guestName=v;
+  if(guestMode==='ktv') goGuest();
+  else goBingoGuest();
+}
+window.addEventListener('DOMContentLoaded', async()=>{
+  document.getElementById('name-input').addEventListener('keydown',e=>{ if(e.key==='Enter') confirmName(); });
+  // loadSettings 裡面自己會 render，完成後再 render 一次確保最新
+  await loadSettings();
+  renderSetupSongList();
+  renderBingoCellList();
+});
+
+// ══════════════════════════════════════
+//  SETUP — KTV
+// ══════════════════════════════════════
+function goSetup(){
+  showScreen('s-setup');
+  renderSetupSongList();
+  // 若歌單空白，顯示載入中提示
+  if(!songs.length){
+    const el=document.getElementById('setup-song-list');
+    el.innerHTML='<div style="padding:20px;text-align:center;font-size:13px;color:rgba(255,255,255,0.4);">⏳ 載入歌單中…</div>';
+  }
+}
+
+async function handleMediaFiles(files){
+  if(!files||!files.length) return;
+  const fileArr = Array.from(files);
+  toast(`⏳ 開始上傳 ${fileArr.length} 個檔案…`);
+
+  for(const f of fileArr){
+    const rawName = f.name.replace(/\.[^/.]+$/,'');
+    // 先用本地 ObjectURL 讓主持人這次可以馬上播放
+    const localUrl = URL.createObjectURL(f);
+    const isVid = f.type.startsWith('video');
+    fileStore.set(f.name, { url: localUrl, isVideo: isVid, uploading: true });
+
+    // 新增到歌單（若還沒有）
+    if(!songs.find(s=>s.fileName===f.name)){
+      songs.push({ name:rawName, show:'', answer:'', fileName:f.name, chorusAt:0, chorusDur:15, cloudUrl:'' });
+    }
+    renderSetupSongList();
+
+    // 背景上傳到 Cloudinary
+    try{
+      // 顯示上傳進度
+      const idx = songs.findIndex(s=>s.fileName===f.name);
+      const result = await uploadToCloudinary(f, pct=>{
+        const el = document.getElementById(`upload-progress-${f.name.replace(/[^a-z0-9]/gi,'_')}`);
+        if(el) el.textContent = `⬆️ 上傳中 ${pct}%`;
+      });
+      // 存雲端 URL
+      fileStore.set(f.name, { url: result.url, isVideo: result.isVideo, uploading: false });
+      if(idx>=0){
+        songs[idx].cloudUrl = result.url;
+        songs[idx].isVideo  = result.isVideo;
+      }
+      // 同步更新 bingo
+      const bidx = bingoCells.findIndex(c=>c.fileName===f.name);
+      if(bidx>=0){ bingoCells[bidx].cloudUrl=result.url; bingoCells[bidx].isVideo=result.isVideo; }
+
+      saveSettings();
+      renderSetupSongList();
+      toast(`✅ ${rawName} 上傳完成！`);
+    } catch(e){
+      toast(`❌ ${rawName} 上傳失敗：${e.message}`);
+      fileStore.set(f.name, { url: localUrl, isVideo: isVid, uploading: false, error: true });
+    }
+  }
+}
+
+let editIdx=-1;
+function renderSetupSongList(){
+  const el=document.getElementById('setup-song-list');
+  if(!songs.length){ el.innerHTML='<div style="padding:20px;text-align:center;font-size:12px;color:rgba(255,255,255,0.25);">選擇檔案或手動新增</div>'; return; }
+  el.innerHTML=songs.map((s,i)=>{
+    const stored = fileStore.get(s.fileName);
+    const hasCloud = s.cloudUrl;
+    const isUploading = stored?.uploading;
+    const safeId = (s.fileName||'').replace(/[^a-z0-9]/gi,'_');
+    let mediaStatus = '';
+    if(isUploading) mediaStatus = `<span id="upload-progress-${safeId}" style="color:var(--gold)">⬆️ 上傳中…</span>`;
+    else if(hasCloud) mediaStatus = '<span style="color:var(--green)">☁️ 已上傳雲端</span>';
+    else if(stored) mediaStatus = '<span style="color:rgba(255,200,0,0.8)">💾 僅本機</span>';
+    return `
+    <div onclick="openSongEdit(${i})" class="song-row${editIdx===i?' active-song':''}">
+      <div class="song-row-num">${i+1}</div>
+      <div class="song-row-info">
+        <div class="song-row-name">${esc(s.name)||'（未命名）'}</div>
+        <div class="song-row-sub">${s.show&&s.answer?'✓ 歌詞':'⚠ 未設定歌詞'} ${mediaStatus}</div>
+      </div>
+      <div style="font-size:16px;color:rgba(255,255,255,0.2);">›</div>
+    </div>`;
+  }).join('');
+}
+
+function openSongEdit(i){
+  editIdx=i;
+  const s=songs[i];
+  document.getElementById('edit-panel-title').textContent=`✏️ 第 ${i+1} 首`;
+  renderSetupSongList();
+  const stored=fileStore.get(s.fileName);
+  const hasCloud=s.cloudUrl;
+  const mediaInfo = hasCloud
+    ? `<div style="color:var(--green);font-size:12px;">☁️ 已上傳 Cloudinary（賓客可串流）<br><span style="font-size:10px;opacity:0.6;word-break:break-all;">${s.cloudUrl}</span></div>`
+    : stored
+      ? `<div style="color:rgba(255,200,0,0.8);font-size:12px;">💾 本機已載入：${esc(s.fileName)}<br><span style="font-size:10px;opacity:0.6;">尚未上傳雲端，賓客無法串流</span></div>`
+      : `<div style="color:rgba(255,255,255,0.3);font-size:12px;">尚未選擇媒體檔案</div>`;
+  document.getElementById('edit-panel').innerHTML=`
+  <div style="display:flex;flex-direction:column;gap:16px;max-width:600px;">
+    <div class="field"><div class="field-label">歌曲名稱</div><input type="text" value="${esc(s.name)}" oninput="songs[${i}].name=this.value;autoSave()" placeholder="例：少說一點"></div>
+    <div class="field"><div class="field-label">顯示歌詞（前半段）</div><input type="text" value="${esc(s.show)}" oninput="songs[${i}].show=this.value;autoSave()" placeholder="例：少說一點 想陪你不只"></div>
+    <div class="field"><div class="field-label">接唱答案（後半段）</div><input type="text" value="${esc(s.answer)}" oninput="songs[${i}].answer=this.value;autoSave()" placeholder="例：一天"></div>
+    <div style="display:flex;gap:12px;">
+      <div class="field" style="flex:1"><div class="field-label">副歌從第幾秒</div><input type="text" value="${s.chorusAt||0}" oninput="songs[${i}].chorusAt=Number(this.value)||0;autoSave()" style="text-align:center;"></div>
+      <div class="field" style="flex:1"><div class="field-label">播幾秒後停</div><input type="text" value="${s.chorusDur||15}" oninput="songs[${i}].chorusDur=Number(this.value)||15;autoSave()" style="text-align:center;"></div>
+    </div>
+    <div style="padding:12px;background:rgba(255,255,255,0.04);border:1.5px solid rgba(255,255,255,0.1);border-radius:12px;">
+      ${mediaInfo}
+    </div>
+    <div style="display:flex;gap:10px;padding-top:4px;">
+      <button class="btn btn-danger btn-sm" onclick="deleteSong(${i})">🗑 刪除</button>
+    </div>
+  </div>`;
+}
+
+function deleteSong(i){ songs.splice(i,1); editIdx=-1; document.getElementById('edit-panel').innerHTML=''; document.getElementById('edit-panel-title').textContent='← 選擇左側歌曲編輯'; renderSetupSongList(); saveSettings(); }
+function addSong(){ songs.push({name:'新歌曲',show:'',answer:'',fileName:'',chorusAt:0,chorusDur:15}); renderSetupSongList(); openSongEdit(songs.length-1); saveSettings(); }
+
+let autoSaveTimer=null;
+function autoSave(){ clearTimeout(autoSaveTimer); autoSaveTimer=setTimeout(saveSettings,800); }
+
+// ══════════════════════════════════════
+//  HOST KTV
+// ══════════════════════════════════════
+async function startHost(){
+  // 若歌單是空的，可能設定還沒從 Firebase 載入，等一下再試
+  if(!songs.length){
+    toast('⏳ 載入歌單中，請稍候…');
+    await new Promise(res=>setTimeout(res,2000));
+    if(!songs.length){ toast('❌ 沒有歌曲，請先設定歌單！'); return; }
+  }
+  // 隨機打亂歌單順序
+  songs = songs.map(s=>({...s}));
+  for(let i=songs.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [songs[i],songs[j]]=[songs[j],songs[i]];
+  }
+  currentIdx=0; isRevealed=false;
+  renderHostSongList(); renderDots(); loadHostSong(); generateQR('ktv'); hostClearBuzzer();
+  showScreen('s-host');
+}
+
+function renderHostSongList(){
+  document.getElementById('host-song-list').innerHTML=songs.map((s,i)=>`
+  <div onclick="jumpToSong(${i})" class="song-row${i===currentIdx?' active-song':''}" style="${i<currentIdx?'opacity:0.4':''}">
+    <div class="song-row-num">${i+1}</div>
+    <div class="song-row-info">
+      <div class="song-row-name">${esc(s.name)}</div>
+      <div class="song-row-sub">${i<currentIdx?'✓ 已播':'等待中'}</div>
+    </div>
+  </div>`).join('');
+}
+
+function jumpToSong(i){ currentIdx=i; isRevealed=false; loadHostSong(); renderHostSongList(); }
+
+function renderDots(){ document.getElementById('dot-nav').innerHTML=songs.map((_,i)=>`<div class="dot-nav-item" id="dot-${i}"></div>`).join(''); updateDots(); }
+function updateDots(){ songs.forEach((_,i)=>{ const d=document.getElementById(`dot-${i}`); if(!d)return; d.className='dot-nav-item'; if(i<currentIdx)d.classList.add('done'); if(i===currentIdx)d.classList.add('active'); }); }
+
+function loadHostSong(){
+  isRevealed=false; buzzerOpen=false;
+  const s=songs[currentIdx];
+  document.getElementById('h-song-name').textContent=s.name;
+  document.getElementById('h-song-num').textContent=`#${currentIdx+1}`;
+  document.getElementById('h-lyric-show').textContent=s.show;
+  const ans=document.getElementById('h-lyric-answer');
+  ans.innerHTML=makeStars(s.answer);
+  ans.classList.remove('revealed');
+  ans.style.color='';
+  ans.style.textShadow='';
+  ans.style.fontSize='';
+  const btn=document.getElementById('btn-reveal'); btn.style.opacity='1'; btn.style.pointerEvents='auto';
+  const prompt=document.getElementById('prompt-bar'); prompt.classList.add('hidden');
+  setTimeout(()=>prompt.classList.remove('hidden'),600);
+  document.getElementById('progress-fill').style.width=(currentIdx/songs.length*100)+'%';
+  document.getElementById('progress-text').textContent=`${currentIdx+1}/${songs.length}`;
+  updateDots(); hostClearBuzzer(); stopMedia();
+  setupMedia(s.fileName, s.name, s.chorusAt, s.chorusDur);
+  window._fb?.setGame({status:'playing',idx:currentIdx,revealed:false,
+    songs:songs.map(x=>({name:x.name,show:x.show,answer:x.answer,cloudUrl:x.cloudUrl||'',isVideo:x.isVideo||false,chorusAt:x.chorusAt||0,chorusDur:x.chorusDur||15})),
+    countdown:null,buzzerOpen:false,ts:Date.now()});
+}
+
+function hostReveal(){
+  if(isRevealed)return; isRevealed=true;
+  const s=songs[currentIdx];
+
+  // 顯示答案文字（清空星星，換成純文字）
+  const ans=document.getElementById('h-lyric-answer');
+  ans.innerHTML='';
+  ans.textContent=s.answer;
+  ans.classList.add('revealed');
+  ans.style.color='#f59e0b';
+  ans.style.textShadow='0 0 20px rgba(245,158,11,0.6)';
+  ans.style.fontSize='20px';
+
+  document.getElementById('prompt-bar').classList.add('hidden');
+  const btn=document.getElementById('btn-reveal');
+  btn.style.opacity='0.4'; btn.style.pointerEvents='none';
+
+  // 取消原本的停止計時器，讓音樂從當前位置繼續播 10 秒
+  if(mediaTimer){ clearTimeout(mediaTimer); mediaTimer=null; }
+
+  const mediaBtnId = isVideo ? 'vid-play-btn' : 'audio-play-btn';
+  const mediaEl    = isVideo ? mainVideo : mainAudio;
+
+  // 若音樂已停就從副歌結束點繼續
+  if(mediaEl.paused){
+    const endAt = currentMeta.chorusAt + currentMeta.chorusDur;
+    mediaEl.currentTime = endAt;
+    mediaEl.play().catch(()=>{});
+  }
+  // 若音樂還在播就讓它繼續，不調 currentTime
+
+  let remaining=10;
+  const btn2=document.getElementById(mediaBtnId);
+  if(btn2) btn2.textContent=`🎵 續播 ${remaining}s`;
+
+  const tick=setInterval(()=>{
+    remaining--;
+    const b=document.getElementById(mediaBtnId);
+    if(b) b.textContent=remaining>0?`🎵 續播 ${remaining}s`:'🎵 播放中';
+    if(remaining<=0) clearInterval(tick);
+  },1000);
+
+  mediaTimer=setTimeout(()=>{
+    clearInterval(tick);
+    stopMedia();
+  },10000);
+
+  window._fb?.setGame({status:'playing',idx:currentIdx,revealed:true,
+    songs:songs.map(x=>({name:x.name,show:x.show,answer:x.answer,cloudUrl:x.cloudUrl||'',isVideo:x.isVideo||false,chorusAt:x.chorusAt||0,chorusDur:x.chorusDur||15})),
+    countdown:null,buzzerOpen:false,ts:Date.now()});
+}
+function hostNext(){ currentIdx++; if(currentIdx>=songs.length){hostEnd();return;} loadHostSong(); renderHostSongList(); }
+function hostEnd(){ stopMedia(); window._fb?.setGame({status:'ended',ts:Date.now()}); launchConfetti(); showScreen('s-end'); }
+
+// ══════════════════════════════════════
+//  MEDIA (video + audio)
+// ══════════════════════════════════════
+function setupMedia(fileName, name, chorusAt, chorusDur){
+  const vWrap=document.getElementById('video-wrap');
+  const vCtrl=document.getElementById('video-controls');
+  const aBar =document.getElementById('audio-bar');
+
+  // 優先用雲端 URL，沒有才用本機
+  const song = songs[currentIdx];
+  const cloudUrl = song?.cloudUrl || '';
+  const stored   = fileStore.get(fileName);
+  const mediaUrl = cloudUrl || stored?.url || '';
+  const isVid    = cloudUrl ? (song?.isVideo||false) : (stored?.isVideo||false);
+
+  vWrap.style.display='none'; vCtrl.style.display='none'; aBar.classList.add('hidden');
+  if(!mediaUrl) return;
+
+  currentMeta={
+    chorusAt:  parseInt(chorusAt,  10) || 0,
+    chorusDur: parseInt(chorusDur, 10) || 15,
+  };
+  isVideo = isVid;
+
+  function tryAutoPlay(el){
+    const doPlay=()=>{ el.oncanplay=null; playChorus(); };
+    if(el.readyState>=3) doPlay();
+    else el.oncanplay=doPlay;
+  }
+
+  if(isVid){
+    vWrap.style.display='block'; vCtrl.style.display='block';
+    mainVideo.src=mediaUrl;
+    mainVideo.ontimeupdate=()=>{
+      if(mainVideo.duration){
+        const pct=((mainVideo.currentTime-currentMeta.chorusAt)/currentMeta.chorusDur*100);
+        document.getElementById('vid-progress-fill').style.width=Math.min(100,Math.max(0,pct))+'%';
+      }
+    };
+    mainVideo.onended=()=>{ document.getElementById('vid-play-btn').textContent='🔁 重播副歌'; };
+    document.getElementById('vid-play-btn').textContent='⏳ 載入中';
+    mainVideo.load();
+    tryAutoPlay(mainVideo);
+  } else {
+    aBar.classList.remove('hidden');
+    document.getElementById('audio-name').textContent=`${name}｜副歌 ${parseInt(chorusAt,10)||0}s，播 ${parseInt(chorusDur,10)||15}s`;
+    document.getElementById('audio-play-btn').textContent='⏳ 載入中';
+    mainAudio.src=mediaUrl;
+    mainAudio.ontimeupdate=()=>{
+      if(mainAudio.duration){
+        const pct=((mainAudio.currentTime-currentMeta.chorusAt)/currentMeta.chorusDur*100);
+        document.getElementById('audio-progress-fill').style.width=Math.min(100,Math.max(0,pct))+'%';
+      }
+    };
+    mainAudio.onended=()=>{ document.getElementById('audio-play-btn').textContent='🔁 重播副歌'; };
+    mainAudio.load();
+    tryAutoPlay(mainAudio);
+  }
+}
+
+function playChorus(){
+  if(mediaTimer){ clearTimeout(mediaTimer); mediaTimer=null; }
+  if(countdownTimer){ clearInterval(countdownTimer); countdownTimer=null; }
+
+  const safeAt  = parseInt(currentMeta.chorusAt,  10) || 0;
+  const safeDur = parseInt(currentMeta.chorusDur, 10) || 15;
+
+  console.log(`▶ 播副歌：從 ${safeAt}s 開始，播 ${safeDur}s`);
+
+  // Warm up AudioContext on user interaction
+  try{
+    if(!window._audioCtx || window._audioCtx.state==='closed'){
+      window._audioCtx = new(window.AudioContext||window.webkitAudioContext)();
+    }
+    if(window._audioCtx.state==='suspended') window._audioCtx.resume();
+  }catch(e){}
+
+  if(isVideo){
+    mainVideo.currentTime = safeAt;
+    mainVideo.play().catch(()=>{ document.getElementById('vid-play-btn').textContent='▶ 播副歌'; });
+    document.getElementById('vid-play-btn').textContent=`⏸ 播 ${safeDur}s`;
+  } else {
+    mainAudio.currentTime = safeAt;
+    mainAudio.play().catch(()=>{ document.getElementById('audio-play-btn').textContent='▶ 播副歌'; });
+    document.getElementById('audio-play-btn').textContent=`⏸ 播 ${safeDur}s`;
+  }
+
+  // 每秒更新剩餘秒數顯示
+  let remaining = safeDur;
+  const tickInterval = setInterval(()=>{
+    remaining--;
+    const btn = document.getElementById(isVideo ? 'vid-play-btn' : 'audio-play-btn');
+
+    if(remaining === 5){
+      // 剩5秒：自動開始倒數警示
+      autoStartCountdown();
+    }
+
+    if(btn){
+      if(remaining > 0) btn.textContent = `⏸ 剩 ${remaining}s`;
+    }
+
+    if(remaining <= 0){
+      clearInterval(tickInterval);
+    }
+  }, 1000);
+
+  // 時間到：停音樂（倒數那邊會處理搶答解鎖）
+  mediaTimer = setTimeout(()=>{
+    clearInterval(tickInterval);
+    stopMedia();
+    console.log('■ 副歌時間到，音樂停止');
+  }, safeDur * 1000);
+}
+
+// 自動觸發的倒數（不需主持人手動按）
+function autoStartCountdown(){
+  if(countdownTimer) return; // 已經在跑就不重複
+  buzzerOpen = false;
+  hostClearBuzzer();
+  playWarningBeep();
+
+  // 壓低媒體音量（保留六成）
+  mainAudio.volume = 0.3;
+  mainVideo.volume = 0.3;
+
+  let n = 5;
+  const overlay = document.getElementById('countdown-overlay');
+  const numEl   = document.getElementById('countdown-num');
+  overlay.classList.add('active');
+  numEl.textContent = n;
+  numEl.style.animation='none'; void numEl.offsetWidth; numEl.style.animation='countPop 1s ease-in-out';
+  pushCountdownState(n, false);
+
+  countdownTimer = setInterval(()=>{
+    n--;
+    if(n > 0){
+      numEl.textContent = n;
+      numEl.style.animation='none'; void numEl.offsetWidth; numEl.style.animation='countPop 1s ease-in-out';
+      pushCountdownState(n, false);
+    } else {
+      clearInterval(countdownTimer); countdownTimer = null;
+      overlay.classList.remove('active');
+      buzzerOpen = true;
+      mainAudio.volume = 1;
+      mainVideo.volume = 1;
+      pushCountdownState(0, true);
+      playBeep(true);
+    }
+  }, 1000);
+}
+
+function stopMedia(){
+  if(mediaTimer){ clearTimeout(mediaTimer); mediaTimer=null; }
+  mainVideo.pause();
+  mainAudio.pause();
+  // 重置到副歌起始點
+  const safeAt = parseInt(currentMeta.chorusAt, 10) || 0;
+  mainVideo.currentTime = safeAt;
+  mainAudio.currentTime = safeAt;
+  const vBtn = document.getElementById('vid-play-btn');
+  const aBtn = document.getElementById('audio-play-btn');
+  if(vBtn) vBtn.textContent='🔁 重播副歌';
+  if(aBtn) aBtn.textContent='🔁 重播副歌';
+  const vFill = document.getElementById('vid-progress-fill');
+  const aFill = document.getElementById('audio-progress-fill');
+  if(vFill) vFill.style.width='0%';
+  if(aFill) aFill.style.width='0%';
+  console.log('■ 停止播放');
+}
+
+function toggleFullscreen(){
+  const vWrap=document.getElementById('video-wrap');
+  if(document.fullscreenElement) document.exitFullscreen();
+  else vWrap.requestFullscreen?.();
+}
+
+// ══════════════════════════════════════
+//  COUNTDOWN
+// ══════════════════════════════════════
+function startCountdown(){
+  // 手動強制觸發（主持人補救用）
+  if(countdownTimer){ clearInterval(countdownTimer); countdownTimer=null; }
+  autoStartCountdown();
+}
+
+function pushCountdownState(n,open){
+  const inBingo=document.getElementById('s-bingo-host').classList.contains('active');
+  if(inBingo) window._fb?.setBingo({cells:bingoCells,selected:selCell,revealed:bingoRevealed,countdown:n,buzzerOpen:open,ts:Date.now()});
+  else window._fb?.setGame({status:'playing',idx:currentIdx,revealed:isRevealed,songs:songs.map(x=>({name:x.name,show:x.show,answer:x.answer})),countdown:n,buzzerOpen:open,ts:Date.now()});
+}
+
+// ══════════════════════════════════════
+//  BUZZER
+// ══════════════════════════════════════
+function hostClearBuzzer(){
+  window._fb?.clearBuzzer();
+  document.getElementById('winner-card')?.classList.add('hidden');
+  document.getElementById('bingo-winner-card')?.classList.add('hidden');
+}
+
+function listenBuzzer(){
+  onFbReady(()=>{
+    window._fb.listenBuzzer(data=>{
+      const wc=document.getElementById('winner-card');
+      const bwc=document.getElementById('bingo-winner-card');
+      if(data?.name){
+        if(wc){ wc.classList.remove('hidden'); document.getElementById('winner-name').textContent=data.name; }
+        if(bwc){ bwc.classList.remove('hidden'); document.getElementById('bingo-winner-name').textContent=data.name; }
+      } else { wc?.classList.add('hidden'); bwc?.classList.add('hidden'); }
+    });
+  });
+}
+
+function _pressBuzzer(btnId,stId){
+  const btn=document.getElementById(btnId); const st=document.getElementById(stId);
+  if(!btn||btn.classList.contains('locked')||btn.classList.contains('pressed')) return;
+  btn.classList.add('pressed'); st.textContent=`${guestName} 搶到了！`; st.classList.add('got-it');
+  playBeep(false);
+  onFbReady(()=>window._fb.setBuzzer({name:guestName,ts:Date.now()}));
+  setTimeout(()=>{ btn.classList.remove('pressed'); st.textContent='按鈴搶答'; st.classList.remove('got-it'); },4000);
+}
+function pressBuzzer(){ _pressBuzzer('buzzer-btn','buzzer-status'); }
+function pressBingoBuzzer(){ _pressBuzzer('bingo-buzzer-btn','bingo-buzzer-status'); }
+
+function getAudioCtx(){
+  if(!window._audioCtx || window._audioCtx.state==='closed'){
+    window._audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  }
+  if(window._audioCtx.state==='suspended') window._audioCtx.resume();
+  return window._audioCtx;
+}
+
+function playWarningBeep(){
+  try{
+    const ctx=getAudioCtx();
+    // 三聲漸強輕柔提示音 — 音量低不蓋過音樂
+    [0, 0.4, 0.8].forEach((t,i)=>{
+      const o=ctx.createOscillator(); const g=ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value=660; o.type='sine';
+      const vol=0.06+i*0.05; // 0.06 → 0.11 → 0.16 輕柔漸強
+      g.gain.setValueAtTime(0, ctx.currentTime+t);
+      g.gain.linearRampToValueAtTime(vol, ctx.currentTime+t+0.06);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+t+0.45);
+      o.start(ctx.currentTime+t);
+      o.stop(ctx.currentTime+t+0.45);
+    });
+  }catch(e){ console.warn('playWarningBeep error',e); }
+}
+
+function playBeep(isGo){
+  try{
+    const ctx=getAudioCtx();
+    if(isGo){
+      // 開鈴！三聲上升音
+      [880,1046,1319].forEach((f,i)=>{
+        const o=ctx.createOscillator(); const g=ctx.createGain();
+        o.connect(g); g.connect(ctx.destination);
+        o.frequency.value=f; o.type='sine';
+        const t=ctx.currentTime+i*0.18;
+        g.gain.setValueAtTime(0,t);
+        g.gain.linearRampToValueAtTime(0.5,t+0.05);
+        g.gain.exponentialRampToValueAtTime(0.001,t+0.35);
+        o.start(t); o.stop(t+0.35);
+      });
+    } else {
+      // 搶答按鈴聲
+      const o=ctx.createOscillator(); const g=ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value=880; o.type='sine';
+      g.gain.setValueAtTime(0.5,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.3);
+      o.start(); o.stop(ctx.currentTime+0.3);
+    }
+  }catch(e){ console.warn('playBeep error',e); }
+}
+
+// ══════════════════════════════════════
+//  GUEST KTV
+// ══════════════════════════════════════
+function goGuest(){
+  document.getElementById('guest-name-tag').textContent=guestName;
+  showScreen('s-guest');
+  document.getElementById('guest-waiting').style.display='flex';
+  document.getElementById('guest-live').style.display='none';
+  onFbReady(()=>window._fb.listenGame(state=>{
+    if(!state)return;
+    if(state.status==='ended'){ launchConfetti(); showScreen('s-end'); return; }
+    if(state.status==='playing') updateGuestKTV(state);
+  }));
+}
+
+function updateGuestKTV(state){
+  document.getElementById('guest-waiting').style.display='none';
+  document.getElementById('guest-live').style.display='block';
+  const s=state.songs[state.idx];
+  document.getElementById('g-song-name').textContent=`♪ ${s.name}`;
+  document.getElementById('g-lyric-text').textContent=s.show;
+  const blank=document.getElementById('g-blank');
+
+  // 賓客媒體播放（雲端串流）
+  const gVideoWrap=document.getElementById('g-video-wrap');
+  const gAudioWrap=document.getElementById('g-audio-wrap');
+  const gVideo=document.getElementById('g-video');
+  const gAudio=document.getElementById('g-audio');
+
+  if(s.cloudUrl){
+    const chorusAt = parseInt(s.chorusAt,10)||0;
+    if(s.isVideo){
+      gVideoWrap.style.display='block'; gAudioWrap.style.display='none';
+      if(gVideo.getAttribute('data-src')!==s.cloudUrl){
+        gVideo.setAttribute('data-src', s.cloudUrl);
+        gVideo.src=s.cloudUrl;
+        gVideo.load();
+        gVideo.oncanplay=()=>{
+          gVideo.currentTime=chorusAt;
+          gVideo.play().catch(()=>{
+            // 手機需要手動按，顯示提示
+            showGuestPlayBtn(gVideo, s.name);
+          });
+        };
+      }
+    } else {
+      gVideoWrap.style.display='none'; gAudioWrap.style.display='block';
+      document.getElementById('g-audio-label').textContent=`🎵 ${s.name}`;
+      if(gAudio.getAttribute('data-src')!==s.cloudUrl){
+        gAudio.setAttribute('data-src', s.cloudUrl);
+        gAudio.src=s.cloudUrl;
+        gAudio.load();
+        gAudio.oncanplay=()=>{
+          gAudio.currentTime=chorusAt;
+          gAudio.play().catch(()=>{});
+        };
+      }
+    }
+  } else {
+    gVideoWrap.style.display='none'; gAudioWrap.style.display='none';
+  }
+
+  // 答案公布
+  const buzzerWrap=document.querySelector('#guest-live .buzzer-wrap');
+  const cdWrap=document.getElementById('guest-cd-wrap');
+  if(state.revealed){
+    blank.className='live-blank revealed';
+    blank.textContent=s.answer;
+    blank.style.fontSize='28px';
+    blank.style.padding='14px 28px';
+    if(buzzerWrap) buzzerWrap.style.display='none';
+    if(cdWrap) cdWrap.style.display='none';
+  } else {
+    blank.className='live-blank';
+    blank.innerHTML=makeStars(s.answer);
+    blank.style.fontSize='';
+    blank.style.padding='';
+    if(buzzerWrap) buzzerWrap.style.display='flex';
+    if(cdWrap) cdWrap.style.display='flex';
+    updateGuestBuzzerUI('buzzer-btn','buzzer-status','guest-countdown','guest-go',state);
+  }
+}
+
+function showGuestPlayBtn(videoEl, name){
+  // 在影片上顯示大播放按鈕（解決 iOS 自動播放限制）
+  const wrap = document.getElementById('g-video-wrap');
+  let overlay = document.getElementById('g-play-overlay');
+  if(!overlay){
+    overlay = document.createElement('div');
+    overlay.id = 'g-play-overlay';
+    overlay.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);cursor:pointer;z-index:10;gap:8px;border-radius:14px;';
+    overlay.innerHTML = '<div style="font-size:56px;">▶️</div><div style="font-size:14px;color:#fff;font-weight:700;letter-spacing:2px;">點擊播放</div>';
+    overlay.onclick = ()=>{
+      videoEl.play().catch(()=>{});
+      overlay.remove();
+    };
+    wrap.style.position='relative';
+    wrap.appendChild(overlay);
+  }
+}
+
+function updateGuestBuzzerUI(btnId,stId,cdId,goId,state){
+  const cd=document.getElementById(cdId); const go=document.getElementById(goId);
+  if(!btn)return;
+  btn.classList.remove('pressed');
+  const cnt=state.countdown; const open=state.buzzerOpen;
+  if(cnt===null||cnt===undefined){
+    cd.classList.remove('active'); go.classList.remove('active');
+    btn.classList.add('locked'); st.textContent='等待倒數開始'; st.className='buzzer-status';
+  } else if(cnt>0){
+    cd.textContent=cnt; cd.classList.add('active'); go.classList.remove('active');
+    btn.classList.add('locked'); st.textContent=`倒數 ${cnt} 秒…`; st.className='buzzer-status';
+  } else if(open){
+    cd.classList.remove('active'); go.classList.add('active');
+    btn.classList.remove('locked'); st.textContent='搶先按鈴！'; st.className='buzzer-status ready';
+  }
+}
+
+// ══════════════════════════════════════
+//  BINGO SETUP
+// ══════════════════════════════════════
+function goBingoSetup(){ renderBingoCellList(); showScreen('s-bingo-setup'); }
+
+function handleBingoMedia(files){
+  Array.from(files).forEach(f=>{
+    const url=URL.createObjectURL(f);
+    fileStore.set(f.name,{url,isVideo:f.type.startsWith('video')});
+  });
+  toast(`✅ 已載入 ${files.length} 個檔案`);
+}
+
+let bingoEditIdx=-1;
+function renderBingoCellList(){
+  const el=document.getElementById('bingo-cell-list');
+  el.innerHTML=bingoCells.map((c,i)=>`
+  <div onclick="openBingoEdit(${i})" class="song-row${bingoEditIdx===i?' active-song':''}">
+    <div class="song-row-num">${BINGO_EMOJIS[i]}</div>
+    <div class="song-row-info">
+      <div class="song-row-name">${esc(c.cat)}</div>
+      <div class="song-row-sub">${esc(c.name)}${c.fileName?' · 🎵':''}</div>
+    </div>
+    <div style="font-size:16px;color:rgba(255,255,255,0.2);">›</div>
+  </div>`).join('');
+}
+
+function openBingoEdit(i){
+  bingoEditIdx=i; const c=bingoCells[i];
+  document.getElementById('bingo-edit-title').textContent=`✏️ 格子 ${i+1}：${c.cat}`;
+  renderBingoCellList();
+  const stored=fileStore.get(c.fileName);
+  document.getElementById('bingo-edit-panel').innerHTML=`
+  <div style="display:flex;flex-direction:column;gap:14px;max-width:600px;">
+    <div style="display:flex;gap:12px;">
+      <div class="field" style="flex:1"><div class="field-label">分類名稱</div><input type="text" value="${esc(c.cat)}" oninput="bingoCells[${i}].cat=this.value;autoSave()" placeholder="例：台語經典"></div>
+      <div class="field" style="flex:1"><div class="field-label">歌曲名稱</div><input type="text" value="${esc(c.name)}" oninput="bingoCells[${i}].name=this.value;autoSave()" placeholder="例：愛拚才會贏"></div>
+    </div>
+    <div class="field"><div class="field-label">顯示歌詞（前半段）</div><input type="text" value="${esc(c.show)}" oninput="bingoCells[${i}].show=this.value;autoSave()" placeholder="例：三分天注定"></div>
+    <div class="field"><div class="field-label">接唱答案（後半段）</div><input type="text" value="${esc(c.answer)}" oninput="bingoCells[${i}].answer=this.value;autoSave()" placeholder="例：七分靠打拚"></div>
+    <div style="display:flex;gap:12px;">
+      <div class="field" style="flex:1"><div class="field-label">副歌從第幾秒</div><input type="text" value="${c.chorusAt||0}" oninput="bingoCells[${i}].chorusAt=Number(this.value)||0;autoSave()" style="text-align:center;"></div>
+      <div class="field" style="flex:1"><div class="field-label">播幾秒後停</div><input type="text" value="${c.chorusDur||15}" oninput="bingoCells[${i}].chorusDur=Number(this.value)||15;autoSave()" style="text-align:center;"></div>
+    </div>
+    <div style="padding:12px;background:${stored?'rgba(16,185,129,0.1)':'rgba(255,255,255,0.04)'};border:1.5px solid ${stored?'rgba(16,185,129,0.4)':'rgba(255,255,255,0.1)'};border-radius:12px;font-size:12px;color:${stored?'var(--green)':'rgba(255,255,255,0.3)'};">
+      ${stored?`🎵 已載入：${esc(c.fileName)}`:'尚未選擇媒體檔案'}
+    </div>
+    <div style="padding:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;font-size:11px;color:rgba(255,255,255,0.3);">
+      選擇檔案後點左上角「選擇音樂/影片檔案」，再填入下方檔名：<br>
+      <input type="text" value="${esc(c.fileName||'')}" oninput="bingoCells[${i}].fileName=this.value;autoSave()" placeholder="例：aiba.mp3" style="margin-top:6px;font-size:12px;">
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════
+//  BINGO HOST
+// ══════════════════════════════════════
+let bingoMediaMeta={};
+function startBingoHost(){
+  bingoCells.forEach(c=>c.cleared=false); selCell=-1; bingoRevealed=false;
+  renderBingoHostBoard(); generateQR('bingo'); pushBingoState();
+  document.getElementById('bingo-main-body').innerHTML='<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:12px;color:rgba(255,255,255,0.2);"><div style="font-size:48px;">🎯</div><div style="font-size:13px;">點左側格子開始出題</div></div>';
+  document.getElementById('bingo-action-btns').style.display='none';
+  showScreen('s-bingo-host');
+}
+
+function renderBingoHostBoard(){
+  const cleared=bingoCells.filter(c=>c.cleared).length;
+  document.getElementById('bingo-cleared-count-host').textContent=`${cleared} / 9 破關`;
+  document.getElementById('bingo-host-board').innerHTML=bingoCells.map((c,i)=>`
+  <div class="bingo-cell${c.cleared?' done':selCell===i?' sel':''}" onclick="selectBingoCell(${i})">
+    <div class="bc-emoji">${BINGO_EMOJIS[i]}</div>
+    <div class="bc-cat">${esc(c.cat)}</div>
+    <div class="bc-name">${esc(c.name)}</div>
+  </div>`).join('');
+}
+
+function selectBingoCell(i){
+  if(bingoCells[i].cleared) return;
+  selCell=i; bingoRevealed=false; hostClearBuzzer();
+  const c=bingoCells[i];
+  document.getElementById('bh-title').textContent=`${BINGO_EMOJIS[i]} ${c.cat}・${c.name}`;
+  document.getElementById('bingo-action-btns').style.display='flex';
+  document.getElementById('bh-reveal-btn').style.opacity='1';
+  document.getElementById('bh-reveal-btn').style.pointerEvents='auto';
+
+  const stored=fileStore.get(c.fileName);
+  bingoMediaMeta={chorusAt:c.chorusAt||0,chorusDur:c.chorusDur||15};
+
+  document.getElementById('bingo-main-body').innerHTML=`
+  <div style="display:flex;flex-direction:column;gap:12px;max-width:700px;">
+    ${stored&&stored.isVideo?`<div class="video-wrap"><video id="bingo-video" playsinline></video></div><div class="video-controls"><button class="vid-btn primary" id="bingo-vid-btn" onclick="playBingoChorus()">▶ 播副歌</button><div class="video-progress"><div class="video-progress-fill" id="bingo-vid-fill"></div></div><button class="vid-btn" onclick="stopBingoMedia()">■ 停止</button><button class="vid-btn" onclick="toggleBingoFullscreen()">⛶ 全螢幕</button></div>`:''}
+    ${stored&&!stored.isVideo?`<div class="audio-bar"><button class="audio-play-btn" id="bingo-audio-btn" onclick="playBingoChorus()">▶ 播副歌</button><div class="audio-info"><div class="audio-name">${esc(c.name)}｜副歌 ${c.chorusAt||0}s，播 ${c.chorusDur||15}s</div><div class="audio-progress"><div class="audio-progress-fill" id="bingo-audio-fill"></div></div></div><button class="vid-btn" onclick="stopBingoMedia()">■ 停止</button></div>`:''}
+    <div class="winner-card hidden" id="bingo-winner-card"><div style="flex:1"><div class="winner-label">🔔 搶答！</div><div class="winner-name" id="bingo-winner-name">—</div></div><button class="btn btn-secondary btn-xs" onclick="hostClearBuzzer()">重置</button></div>
+    <div class="card"><div style="padding:14px 16px;">
+      <div class="lyric-show">${esc(c.show)}</div>
+      <div class="lyric-blank"><div class="blank-label">接唱</div><div class="blank-answer" id="bh-answer">${makeStars(c.answer)}</div></div>
+    </div></div>
+    <div class="prompt-bar" id="bingo-prompt-bar"><div class="prompt-emoji">⚠️</div><div class="prompt-words">請接唱！</div><div class="prompt-emoji">🎤</div></div>
+  </div>`;
+
+  // Setup bingo media
+  if(stored){
+    const bingoAV = stored.isVideo ? document.getElementById('bingo-video') : new Audio();
+    window._bingoAV = bingoAV;
+    bingoAV.src=stored.url;
+    if(stored.isVideo){
+      bingoAV.ontimeupdate=()=>{ if(bingoAV.duration){ const p=((bingoAV.currentTime-bingoMediaMeta.chorusAt)/bingoMediaMeta.chorusDur*100); const f=document.getElementById('bingo-vid-fill'); if(f)f.style.width=Math.min(100,Math.max(0,p))+'%'; } };
+      bingoAV.oncanplaythrough=()=>{ bingoAV.oncanplaythrough=null; playBingoChorus(); };
+      document.getElementById('bingo-vid-btn').textContent='⏳ 載入中';
+    } else {
+      bingoAV.ontimeupdate=()=>{ if(bingoAV.duration){ const p=((bingoAV.currentTime-bingoMediaMeta.chorusAt)/bingoMediaMeta.chorusDur*100); const f=document.getElementById('bingo-audio-fill'); if(f)f.style.width=Math.min(100,Math.max(0,p))+'%'; } };
+      bingoAV.oncanplaythrough=()=>{ bingoAV.oncanplaythrough=null; playBingoChorus(); };
+      document.getElementById('bingo-audio-btn').textContent='⏳ 載入中';
+    }
+    bingoAV.load();
+  }
+
+  renderBingoHostBoard();
+  pushBingoState();
+}
+
+let bingoMediaTimer=null;
+function playBingoChorus(){
+  if(bingoMediaTimer){ clearTimeout(bingoMediaTimer); bingoMediaTimer=null; }
+  const av=window._bingoAV; if(!av)return;
+  av.currentTime=bingoMediaMeta.chorusAt||0;
+  av.play().catch(()=>{});
+  const isVid=av instanceof HTMLVideoElement;
+  if(isVid){ const b=document.getElementById('bingo-vid-btn'); if(b)b.textContent='⏸ 播放中'; }
+  else { const b=document.getElementById('bingo-audio-btn'); if(b)b.textContent='⏸ 播放中'; }
+  bingoMediaTimer=setTimeout(stopBingoMedia,(bingoMediaMeta.chorusDur||15)*1000);
+}
+function stopBingoMedia(){
+  if(bingoMediaTimer){ clearTimeout(bingoMediaTimer); bingoMediaTimer=null; }
+  const av=window._bingoAV; if(!av)return;
+  av.pause(); av.currentTime=bingoMediaMeta.chorusAt||0;
+  const isVid=av instanceof HTMLVideoElement;
+  if(isVid){ const b=document.getElementById('bingo-vid-btn'); if(b)b.textContent='🔁 重播副歌'; }
+  else { const b=document.getElementById('bingo-audio-btn'); if(b)b.textContent='🔁 重播副歌'; }
+}
+function toggleBingoFullscreen(){ const v=document.getElementById('bingo-video'); if(v){ if(document.fullscreenElement)document.exitFullscreen(); else v.requestFullscreen?.(); } }
+
+function bingoReveal(){
+  if(bingoRevealed)return; bingoRevealed=true;
+  const c=bingoCells[selCell];
+  const ans=document.getElementById('bh-answer'); if(ans){ ans.textContent=c.answer; ans.classList.add('revealed'); }
+  const pb=document.getElementById('bingo-prompt-bar'); if(pb)pb.classList.add('hidden');
+  document.getElementById('bh-reveal-btn').style.opacity='0.4';
+  document.getElementById('bh-reveal-btn').style.pointerEvents='none';
+  pushBingoState();
+}
+
+function markCleared(){
+  if(selCell<0)return;
+  bingoCells[selCell].cleared=true; selCell=-1; bingoRevealed=false;
+  stopBingoMedia(); hostClearBuzzer();
+  document.getElementById('bingo-action-btns').style.display='none';
+  renderBingoHostBoard(); pushBingoState();
+  const cleared=bingoCells.filter(c=>c.cleared).length;
+  if(cleared>=9){ launchConfetti(); setTimeout(()=>showScreen('s-end'),800); }
+}
+function bingoEnd(){ window._fb?.setBingo({status:'ended',ts:Date.now()}); launchConfetti(); showScreen('s-end'); }
+function pushBingoState(){ window._fb?.setBingo({cells:bingoCells,selected:selCell,revealed:bingoRevealed,countdown:null,buzzerOpen:false,ts:Date.now()}); }
+
+// ══════════════════════════════════════
+//  BINGO GUEST
+// ══════════════════════════════════════
+function goBingoGuest(){
+  document.getElementById('bingo-name-tag').textContent=guestName;
+  showScreen('s-bingo-guest');
+  document.getElementById('bingo-waiting').style.display='flex';
+  document.getElementById('bingo-live').style.display='none';
+  onFbReady(()=>window._fb.listenBingo(state=>{
+    if(!state)return;
+    if(state.status==='ended'){ launchConfetti(); showScreen('s-end'); return; }
+    document.getElementById('bingo-waiting').style.display='none';
+    document.getElementById('bingo-live').style.display='flex';
+    updateBingoGuest(state);
+  }));
+}
+
+function updateBingoGuest(state){
+  const cells=state.cells;
+  const cleared=cells.filter(c=>c.cleared).length;
+  document.getElementById('bingo-cleared-count').textContent=`${cleared}/9 破關`;
+  document.getElementById('bingo-prog-fill').style.width=(cleared/9*100)+'%';
+  document.getElementById('bingo-guest-board').innerHTML=cells.map((c,i)=>`
+  <div class="bg-cell${c.cleared?' done':state.selected===i?' sel':''}">
+    <div style="font-size:16px;">${BINGO_EMOJIS[i]}</div>
+    <div style="font-size:9px;letter-spacing:1px;color:rgba(255,255,255,0.4);">${esc(c.cat)}</div>
+    <div style="font-size:11px;font-weight:900;line-height:1.2;">${esc(c.name)}</div>
+  </div>`).join('');
+  const activeDiv=document.getElementById('bingo-guest-active');
+  if(state.selected>=0){
+    activeDiv.style.display='flex';
+    const c=cells[state.selected];
+    document.getElementById('bg-song-name').textContent=`♪ ${c.name}`;
+    document.getElementById('bg-show').textContent=c.show;
+    const blank=document.getElementById('bg-blank');
+    const bingoBuzzerWrap=document.querySelector('#bingo-guest-active .buzzer-wrap');
+    const bingoCdWrap=document.getElementById('bingo-cd-wrap');
+    if(state.revealed){
+      blank.className='live-blank revealed'; blank.textContent=c.answer;
+      blank.style.fontSize='26px'; blank.style.padding='14px 24px';
+      if(bingoBuzzerWrap) bingoBuzzerWrap.style.display='none';
+      if(bingoCdWrap) bingoCdWrap.style.display='none';
+    } else {
+      blank.className='live-blank'; blank.innerHTML=makeStars(c.answer);
+      blank.style.fontSize=''; blank.style.padding='';
+      if(bingoBuzzerWrap) bingoBuzzerWrap.style.display='flex';
+      if(bingoCdWrap) bingoCdWrap.style.display='flex';
+      updateGuestBuzzerUI('bingo-buzzer-btn','bingo-buzzer-status','bingo-guest-countdown','bingo-guest-go',state);
+    }
+  } else { activeDiv.style.display='none'; }
+}
+
+// ══════════════════════════════════════
+//  QR + LINKS
+// ══════════════════════════════════════
+function generateQR(mode){
+  const boxId=mode==='bingo'?'bingo-qr-box':'qr-box';
+  const urlId=mode==='bingo'?'bingo-qr-url':'qr-url-text';
+  const box=document.getElementById(boxId); if(!box)return;
+  box.innerHTML='';
+  const url=location.href.split('?')[0]+`?join=${mode}`;
+  document.getElementById(urlId).textContent=url;
+  try{ new QRCode(box,{text:url,width:64,height:64,colorDark:'#1a0030',colorLight:'#ffffff'}); }
+  catch(e){ box.innerHTML='<div style="font-size:9px;color:#888;padding:4px;text-align:center">部署後可用</div>'; }
+}
+function copyLink(mode){ const url=location.href.split('?')[0]+`?join=${mode}`; navigator.clipboard?.writeText(url).then(()=>toast('連結已複製！🎉')).catch(()=>toast(url)); }
+
+const _join=new URLSearchParams(location.search).get('join');
+if(_join){ window.addEventListener('DOMContentLoaded',()=>goNameInput(_join==='bingo'?'bingo':'ktv')); }
+
+// ══════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════
+function makeStars(answer){
+  if(!answer) return '';
+  return [...answer].map(ch=>{
+    if(ch===' ')return '<span style="display:inline-block;width:14px"></span>';
+    return '<span style="display:inline-block;margin:0 2px;font-size:20px;animation:starPop 0.4s ease">⭐</span>';
+  }).join('');
+}
+function launchConfetti(){
+  const colors=['#f59e0b','#ec4899','#06b6d4','#a855f7','#fff','#34d399'];
+  for(let i=0;i<70;i++){setTimeout(()=>{const c=document.createElement('div');c.className='confetti-piece';const sz=6+Math.random()*10;c.style.cssText=`left:${Math.random()*100}vw;top:-10px;width:${sz}px;height:${sz}px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${Math.random()>.4?'50%':'3px'};animation-duration:${2.5+Math.random()*2}s;animation-delay:${Math.random()*.6}s;`;document.body.appendChild(c);setTimeout(()=>c.remove(),5000);},i*35);}
+}
+function toast(msg){ const t=document.createElement('div');t.textContent=msg;t.style.cssText=`position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,0.15);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.2);border-radius:30px;padding:10px 24px;font-size:14px;color:#fff;z-index:9999;white-space:nowrap;`;document.body.appendChild(t);setTimeout(()=>t.remove(),2500); }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+onFbReady(listenBuzzer);
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
